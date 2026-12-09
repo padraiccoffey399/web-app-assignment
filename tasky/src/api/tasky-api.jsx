@@ -11,7 +11,11 @@ export const getPlaces = async () => {
                 'Authorization': getAuthorizationHeader()
             }
         }
-    )
+    );
+
+    if (!response.ok) {
+        throw new Error(`Unable to load places (HTTP ${response.status})`);    
+    }
     return response.json();
 };
 

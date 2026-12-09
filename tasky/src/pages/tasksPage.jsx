@@ -1,21 +1,21 @@
 import PlaceCard from '../components/Task';
 import AddPlaceForm from '../components/Form';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { getPlaces, addPlace, deletePlace, updatePlace } from "../api/tasky-api";
 import Grid from '@mui/material/Grid';
 import Container from '@mui/material/Container';
 import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 function PlacesPage() {
+  const queryClient = useQueryClient();
 
-  const [placeState, setPlaceState] = useState({ places: [] });
-  const [formError, setFormError] = useState("");
-
-  useEffect(() => {
-    getPlaces().then(places => {
-      setPlaceState({ places });
-    });
-  }, []);
+  const { data: places = [], error, isPending, isError } = useQuery({
+    queryKey: ['places'],
+    queryFn: getPlaces
+  });
 
   const [formState, setFormState] = useState({
     name: "",
@@ -24,37 +24,67 @@ function PlacesPage() {
     priority: "Low"
   });
 
-  const toggleVisitedHandler = (placeIndex) => {
-    const places = [...placeState.places];
-    places[placeIndex].visited = !places[placeIndex].visited;
-    updatePlace(places[placeIndex]);
-    setPlaceState({ places });
-  }
-
-  const deleteHandler = (placeIndex) => {
-    const places = [...placeState.places];
-    const id = places[placeIndex]._id;
-    places.splice(placeIndex, 1);
-    deletePlace(id);
-    setPlaceState({ places });
-  }
-
   const formChangeHandler = (event) => {
     setFormState({ ...formState, [event.target.name]: event.target.value });
   }
 
-  const formSubmitHandler = async (event) => {
-    event.preventDefault();
-    setFormError("");
-    try {
-      const newPlace = await addPlace(formState);
-      if (!newPlace?._id) {
-        throw new Error('The server did not confirm that the place was saved.');
-      }
-      setPlaceState((current) => ({ places: [...current.places, newPlace] }));
-    } catch (error) {
-      setFormError(error.message || 'Unable to add place. Check that the API server is running and you are signed in.');
-    }
+  const formSubmitHandler = (event) => {
+  event.preventDefault();
+  addPlaceMutation.mutate(formState);
+  
+};
+
+  const addPlaceMutation = useMutation({
+  mutationFn: addPlace,
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['places'] });
+  }
+});
+
+const updatePlaceMutation = useMutation({
+  mutationFn: updatePlace,
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['places'] });
+  }
+});
+
+const deletePlaceMutation = useMutation({
+  mutationFn: deletePlace,
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['places'] });
+  }
+});
+
+const mutationError =
+  addPlaceMutation.error ||
+  updatePlaceMutation.error ||
+  deletePlaceMutation.error;
+
+const toggleVisitedHandler = (place) => {
+  updatePlaceMutation.mutate({
+    ...place,
+    visited: !place.visited
+  });
+};
+
+const deleteHandler = (placeId) => {
+  deletePlaceMutation.mutate(placeId);
+};
+
+  if (isPending) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Alert severity="error" sx={{ m: 2 }}>
+        {error.message}
+      </Alert>
+    );
   }
 
   return (
@@ -67,7 +97,7 @@ function PlacesPage() {
             justifyContent: "center"
           }}
         >
-          {placeState.places.map((place, index) => (
+          {places.map((place) => (
             <PlaceCard
               name={place.name}
               description={place.description}
@@ -75,8 +105,8 @@ function PlacesPage() {
               visited={place.visited}
               priority={place.priority}
               key={place._id}
-              toggleVisited={() => toggleVisitedHandler(index)}
-              deletePlace={() => deleteHandler(index)}
+              toggleVisited={() => toggleVisitedHandler(place)}
+              deletePlace={() => deleteHandler(place._id)}
             />
           ))}
         </Grid>
@@ -92,7 +122,11 @@ function PlacesPage() {
         <Grid container sx={{
           justifyContent: "center"
         }}>
-          {formError && <Alert severity="error" sx={{ mb: 2 }}>{formError}</Alert>}
+          {mutationError && (
+            <Alert severity="error" sx={{ mb: 2, width: '30ch' }}>
+              {mutationError.message}
+            </Alert>
+          )}
           <AddPlaceForm
             submit={formSubmitHandler}
             change={formChangeHandler}
