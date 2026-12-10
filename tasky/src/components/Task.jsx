@@ -97,6 +97,9 @@ const PlaceCard = (props) => {
                 Delete
                 <DeleteIcon />
             </Button>
+            <Button onClick={props.editPlace}>
+                Edit
+                </Button>
             </CardActions>
             
         </Card>

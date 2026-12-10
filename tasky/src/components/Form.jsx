@@ -18,6 +18,7 @@ const AddPlaceForm = (props) => {
                     label="Place name"
                     slotProps={{ inputLabel: { shrink: true } }}
                     onChange={props.change}
+                    value={props.formState.name}
                 />
             </div>
             <div>
@@ -28,6 +29,7 @@ const AddPlaceForm = (props) => {
                     slotProps={{ inputLabel: { shrink: true } }}
                     type="date"
                     onChange={props.change}
+                    value={props.formState.plannedVisitDate}
                 />
             </div>
             <div>
@@ -38,6 +40,7 @@ const AddPlaceForm = (props) => {
                     defaultValue="Low"
                     slotProps={{ inputLabel: { shrink: true } }}
                     onChange={props.change}
+                    value={props.formState.priority}
                 >
                     <MenuItem value="Low">Low</MenuItem>
                     <MenuItem value="Medium">Medium</MenuItem>
@@ -52,6 +55,7 @@ const AddPlaceForm = (props) => {
                     multiline
                     rows={4}
                     onChange={props.change}
+                    value={props.formState.description}
                 />
             </div>
             <Button
@@ -62,6 +66,11 @@ const AddPlaceForm = (props) => {
             >
                 Add place
             </Button>
+            {props.isEditing && (
+              <Button type="button" onClick={props.cancelEdit}>
+                Cancel
+              </Button>
+            )}
         </Box>
   )
 };

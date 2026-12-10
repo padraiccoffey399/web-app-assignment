@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 function PlacesPage() {
   const queryClient = useQueryClient();
   const [visitedFilter, setVisitedFilter] = useState('');
+  const [editingPlaceId, setEditingPlaceId] = useState(null);
 
   const { data: places = [], error, isPending, isError } = useQuery({
     queryKey: ['places', visitedFilter],
@@ -33,8 +34,14 @@ function PlacesPage() {
 
   const formSubmitHandler = (event) => {
   event.preventDefault();
+  if (editingPlaceId) {
+    updatePlaceMutation.mutate({
+      _id: editingPlaceId,
+      ...formState
+    });
+  } else {
   addPlaceMutation.mutate(formState);
-  
+  }
 };
 
   const addPlaceMutation = useMutation({
@@ -67,6 +74,27 @@ const toggleVisitedHandler = (place) => {
   updatePlaceMutation.mutate({
     ...place,
     visited: !place.visited
+  });
+};
+
+const editHandler = (place) => {
+  setEditingPlaceId(place._id);
+  setFormState({
+    name: place.name,
+    description: place.description || "",
+    plannedVisitDate: place.plannedVisitDate ?
+      new Date(place.plannedVisitDate).toISOString().slice(0, 10) : "",
+    priority: place.priority
+  });
+};
+
+const cancelEditHandler = () => {
+  setEditingPlaceId(null);
+  setFormState({
+    name: "",
+    description: "",
+    plannedVisitDate: "",
+    priority: "Low"
   });
 };
 
@@ -121,6 +149,7 @@ const deleteHandler = (placeId) => {
               key={place._id}
               toggleVisited={() => toggleVisitedHandler(place)}
               deletePlace={() => deleteHandler(place._id)}
+              editPlace={() => editHandler(place)}
             />
           ))}
         </Grid>
@@ -142,8 +171,11 @@ const deleteHandler = (placeId) => {
             </Alert>
           )}
           <AddPlaceForm
+            formState={formState}
             submit={formSubmitHandler}
             change={formChangeHandler}
+            cancelEdit={cancelEditHandler}
+            isEditing={editingPlaceId !== null}
           />
         </Grid>
       </Container>
