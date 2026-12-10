@@ -7,14 +7,17 @@ import Container from '@mui/material/Container';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
+import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 function PlacesPage() {
   const queryClient = useQueryClient();
+  const [visitedFilter, setVisitedFilter] = useState('');
 
   const { data: places = [], error, isPending, isError } = useQuery({
-    queryKey: ['places'],
-    queryFn: getPlaces
+    queryKey: ['places', visitedFilter],
+    queryFn: () => getPlaces(visitedFilter)
   });
 
   const [formState, setFormState] = useState({
@@ -90,6 +93,17 @@ const deleteHandler = (placeId) => {
   return (
     <>
       <Container maxWidth="md" component="main">
+        <TextField
+          select
+          label="Show places"
+          value={visitedFilter}
+          onChange={(event) => setVisitedFilter(event.target.value)}
+          sx={{ mb: 3, minWidth: 200 }}
+        >
+          <MenuItem value="">All places</MenuItem>
+          <MenuItem value="false">Not visited</MenuItem>
+          <MenuItem value="true">Visited</MenuItem>
+        </TextField>
         <Grid
           container
           spacing={5}

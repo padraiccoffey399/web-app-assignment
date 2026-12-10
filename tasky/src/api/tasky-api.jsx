@@ -4,9 +4,10 @@ const getAuthorizationHeader = () => {
     return token ? `Bearer ${token}` : '';
 };
 
-export const getPlaces = async () => {
+export const getPlaces = async (visited) => {
+    const query = visited === '' ? '' : `?visited=${visited}`;
     const response = await fetch(
-        `http://localhost:8080/api/places`, {
+        `http://localhost:8080/api/places${query}`, {
             headers: {
                 'Authorization': getAuthorizationHeader()
             }

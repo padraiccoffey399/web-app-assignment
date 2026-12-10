@@ -6,7 +6,13 @@ const router = express.Router(); // eslint-disable-line
 
 // Get a user's places
 router.get('/', async (req, res) => {
-    const places = await Place.find({ userId: req.user._id });
+    const filter = {userId: req.user._id};
+
+    if (req.query.visited === 'true' || req.query.visited ==='false') {
+        filter.visited = req.query.visited === 'true';
+    }
+
+    const places = await Place.find(filter);
     res.status(200).json(places);
 });
 
