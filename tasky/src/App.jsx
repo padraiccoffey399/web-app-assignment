@@ -6,6 +6,7 @@ import PlacesPage from "./pages/tasksPage";
 import StartPage from "./pages/startPage";
 import Header from "./components/SiteHeader";
 import ProfilePage from "./pages/profilePage";
+import SavedPlacesPage from './pages/savedPlacesPage';
 import './App.css';
 
 const App = () => {
@@ -19,6 +20,7 @@ const App = () => {
           <Route path="/profile" element={< ProfilePage />} />
           <Route element={<ProtectedRoutes />}>
             <Route path="/places" element={< PlacesPage />} />
+            <Route path="/saved" element={<SavedPlacesPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

@@ -141,6 +141,7 @@ const deleteHandler = (placeId) => {
         >
           {places.map((place) => (
             <PlaceCard
+              id={place._id}
               name={place.name}
               description={place.description}
               plannedVisitDate={place.plannedVisitDate}

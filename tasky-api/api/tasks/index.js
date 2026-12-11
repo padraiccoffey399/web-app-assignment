@@ -1,6 +1,7 @@
 import express from 'express';
 import Place from './taskModel';
 import asyncHandler from 'express-async-handler';
+import User from '../users/userModel';
 
 const router = express.Router(); // eslint-disable-line
 
@@ -16,7 +17,32 @@ router.get('/', async (req, res) => {
     res.status(200).json(places);
 });
 
+// Gets a user's Saved Places list
+router.get('/list', async (req, res) => {
+    const user = await User.findById(req.user._id).populate('savedPlaces');
 
+    res.status(200).json(user.savedPlaces);
+})
+
+// Saves a place to list.
+router.post('/list/:placeId', async (req, res) => {
+    await User.updateOne(
+        { _id: req.user._id},
+        { $addToSet: { savedPlaces: req.params.placeId}}
+    );
+
+    res.status(201).json({success: true});
+})
+
+// Removes from saved places List
+router.delete('/list/:placeId', async (req, res) => {
+    await User.updateOne(
+    { _id: req.user._id },
+    { $pull: { savedPlaces: req.params.placeId } }
+  );
+
+  res.status(204).json();
+})
 
 // Create a place
 router.post('/', asyncHandler(async (req, res) => {

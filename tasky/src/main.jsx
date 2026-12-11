@@ -4,6 +4,7 @@ import App from './App.jsx'
 import AuthContextProvider from './contexts/authContext'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import SavedPlacesProvider from './contexts/savedPlacesContext';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,7 +21,9 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthContextProvider>
-        <App />
+        <SavedPlacesProvider>
+          <App />
+        </SavedPlacesProvider>
       </AuthContextProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>

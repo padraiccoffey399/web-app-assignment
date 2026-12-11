@@ -76,6 +76,8 @@ export const updatePlace = async (data) => {
 };
 
 
+
+
 export const login = async (username, password) => {
     const response = await fetch('http://localhost:8080/api/users', {
         headers: {
@@ -98,3 +100,51 @@ export const signup = async (username, password) => {
     return response.json();
 };
 
+export const getSavedPlaces = async () => {
+  const response = await fetch(
+    'http://localhost:8080/api/places/list',
+    {
+      headers: {
+        Authorization: getAuthorizationHeader()
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Unable to load saved places (HTTP ${response.status})`);
+  }
+
+  return response.json();
+};
+
+export const savePlace = async (placeId) => {
+  const response = await fetch(
+    `http://localhost:8080/api/places/list/${placeId}`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: getAuthorizationHeader()
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('Unable to save place');
+  }
+};
+
+export const removeSavedPlace = async (placeId) => {
+  const response = await fetch(
+    `http://localhost:8080/api/places/list/${placeId}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: getAuthorizationHeader()
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('Unable to remove saved place');
+  }
+};

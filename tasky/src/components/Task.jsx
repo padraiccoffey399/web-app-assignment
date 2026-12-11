@@ -8,10 +8,19 @@ import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/Delete';
 import CheckIcon from '@mui/icons-material/Check';
+import { useContext } from 'react';
+import { SavedPlacesContext } from '../contexts/savedPlacesContext';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { savePlace, removeSavedPlace } from '../api/tasky-api';
 
 
 
 const PlaceCard = (props) => {
+
+    const { savedPlaceIds, addSavedPlace, removeSavedPlace } =
+  useContext(SavedPlacesContext);
+
+const isSaved = savedPlaceIds.includes(props.id);
 
     const priorityColors = { // DIFFERENT PRIORITY COLOURS
     low: "#28a745", 
@@ -21,6 +30,22 @@ const PlaceCard = (props) => {
 
     const priorityKey = props.priority ? props.priority.toLowerCase() : "low"; // gets the priority of that card, if not just set to low
     const backgroundColor = priorityColors[priorityKey] || "#28a745"; //gets the color of above priority if not, just green
+
+    const queryClient = useQueryClient();
+
+    const saveMutation = useMutation({
+    mutationFn: savePlace,
+    onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['savedPlaces'] });
+    }
+    });
+
+    const removeMutation = useMutation({
+    mutationFn: removeSavedPlace,
+    onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['savedPlaces'] });
+    }
+});
 
     return (
         <Grid
@@ -100,6 +125,15 @@ const PlaceCard = (props) => {
             <Button onClick={props.editPlace}>
                 Edit
                 </Button>
+            <Button
+            variant="contained"
+            color="secondary"
+            onClick={() => isSaved
+                ? removeMutation.mutate(props.id)
+                : saveMutation.mutate(props.id)}
+            >
+            {isSaved ? 'Remove saved' : 'Save place'}
+            </Button>
             </CardActions>
             
         </Card>
